@@ -1,9 +1,13 @@
+// src/router/RouterProtect.jsx
 import { Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function RouterProtect({ children }) {
-  const session = JSON.parse(localStorage.getItem("session"));
-  if (!session || !session.isLogged) {
-    return <Navigate to="/" replace />;
+  const { usuario } = useAuth();
+
+  if (!usuario) {
+    return <Navigate to="/login" replace />;
   }
+
   return children;
 }
