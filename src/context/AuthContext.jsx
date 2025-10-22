@@ -19,6 +19,7 @@ export function AuthProvider({ children }) {
     setUsuario(null);
   };
 
+  // Sincroniza cambios entre pestañas
   useEffect(() => {
     const handleStorageChange = () => {
       const data = localStorage.getItem("auth");

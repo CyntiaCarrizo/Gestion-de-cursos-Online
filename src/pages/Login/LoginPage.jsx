@@ -1,68 +1,61 @@
+// src/pages/Login/LoginPage.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import AlertMessage from "../../components/common/AlertMessage";
-import { Container, Form, Button, Card } from "react-bootstrap";
+import { useAuth } from "../../context/AuthContext";
+import { Form, Button, Container, Alert } from "react-bootstrap";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState({ type: "", text: "" });
+  const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+    setError("");
 
-    // Usuario simulado
-    const admin = {
-      email: "admin@academy.com",
-      password: "admin123",
-    };
+    const admin = { email: "admin@academy.com", password: "admin123" };
 
     if (email === admin.email && password === admin.password) {
-      localStorage.setItem(
-        "session",
-        JSON.stringify({ isLogged: true, user: email, role: "admin" })
-      );
-      setMessage({ type: "success", text: "Inicio de sesión exitoso ✅" });
-      setTimeout(() => navigate("/dashboard"), 1000);
+      const data = { email, role: "admin", isLogged: true };
+      login(data);
+      navigate("/dashboard");
     } else {
-      setMessage({ type: "danger", text: "Credenciales incorrectas ❌" });
+      setError("Credenciales incorrectas ❌");
     }
   };
 
   return (
-    <Container className="d-flex justify-content-center align-items-center vh-100">
-      <Card style={{ width: "25rem" }} className="shadow-lg p-4">
-        <h3 className="text-center mb-3">Login - Admin</h3>
-        {message.text && <AlertMessage type={message.type} text={message.text} />}
-        <Form onSubmit={handleLogin}>
-          <Form.Group className="mb-3">
-            <Form.Label>Correo electrónico</Form.Label>
-            <Form.Control
-              type="email"
-              placeholder="admin@academy.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </Form.Group>
+    <Container className="py-5" style={{ maxWidth: 500 }}>
+      <h3>Iniciar sesión (simulado)</h3>
+      {error && <Alert variant="danger">{error}</Alert>}
 
-          <Form.Group className="mb-3">
-            <Form.Label>Contraseña</Form.Label>
-            <Form.Control
-              type="password"
-              placeholder="admin123"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </Form.Group>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3">
+          <Form.Label>Email</Form.Label>
+          <Form.Control
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Form.Group>
 
-          <Button variant="primary" type="submit" className="w-100">
-            Ingresar
-          </Button>
-        </Form>
-      </Card>
+        <Form.Group className="mb-3">
+          <Form.Label>Contraseña</Form.Label>
+          <Form.Control
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </Form.Group>
+
+        <Button type="submit" className="w-100">
+          Ingresar
+        </Button>
+      </Form>
     </Container>
   );
 }
